@@ -1,0 +1,110 @@
+name: Release Brand Context
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'TextureHQ/brand-context' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a stable tag on main matching package.json
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+          git merge-base --is-ancestor HEAD origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run generate && git diff --exit-code
+      - run: npm test
+      - run: npm run release:pack
+      - name: Checksum the tested assets
+        working-directory: .cache/release
+        run: sha256sum *.tgz *.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: .cache/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  github:
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - name: Attach the verified tarball, schema and role catalog
+        env:
+          GH_TOKEN: ${{{ secrets.GITHUB_TOKEN }}
+        run: |
+          sha256sum --check SHA256SUMS
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir existing
+            cmp SHA256SUMS existing/SHA256SUMS
+            (cd existing && sha256sum --check SHA256SUMS)
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
+              --title "Brand Context $GITHUB_REF_NAME" --generate-notes \
+              --notes "Install the TypeScript SDK from the attached tarball. The Go module uses this version tag. The JSON Schema and role catalog are available below." \
+              *.tgz *.json SHA256SUMS
+          fi
+
+  npm:
+    needs: github
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - name: Publish with npm trusted publishing or verify an existing version
+        run: |
+          sha256sum --check SHA256SUMS
+          file="texturehq-brand-context-${{GITHUB_REF_NAME#v}.tgz"
+          version="${{GITHUB_REF_NAME#v}"
+          status=$(curl --silent --show-error --retry 3 --output metadata.json --write-out '%{http_code}' \
+            'https://registry.npmjs.org/@texturehq%2fbrand-context')
+          if [[ "$status" = 404 && "$version" = 0.1.0 ]]; then
+            echo "::warning::First npm publish requires the scope maintainer. See docs/releasing.md."
+            echo "GitHub release complete. npm registry publication pending account setup." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          test "$status" = 200
+          expected=$(node -p "require('./metadata.json').versions[process.argv[1]]?.dist.integrity ?? ''" "$version")
+          if [[ -n "$expected" ]]; then
+            test "$expected" = "sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+            echo "Verified matching npm version $version"
+          else
+            npm publish "./$file" --access public --provenance --ignore-scripts --registry=https://registry.npmjs.org/
+          fi

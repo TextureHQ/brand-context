@@ -3,8 +3,7 @@
   "version": "0.1.0",
   "description": "Portable brand context for applications and agents",
   "type": "module",
-  "license": "UNLICENSED",
-  "private": true,
+  "license": "MIT",
   "engines": {
     "node": ">=22.12"
   },
@@ -30,12 +29,21 @@
     "verify:package": "node scripts/verify-package.mjs",
     "brand": "node scripts/cli.mjs",
     "lock": "node scripts/release.mjs --write",
-    "generate": "node scripts/schema.mjs && node scripts/fixtures.mjs"
+    "generate": "node scripts/schema.mjs && node scripts/fixtures.mjs",
+    "release:pack": "npm run build && node scripts/verify-package.mjs --release"
   },
   "dependencies": {
     "ajv": "^8.20.0"
   },
   "devDependencies": {
     "typescript": "5.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TextureHQ/brand-context.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

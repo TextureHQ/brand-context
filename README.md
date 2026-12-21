@@ -2,7 +2,18 @@
 
 Use the same brand decisions in a renderer, an application and an agent. Keep a supplier’s token names, map their intended uses and return explicit gaps when something is missing.
 
-This is a pre-release candidate. The proposed npm and Go names below are for local testing. Public distribution is pending. No account system, storage, UI framework or hosted service is required.
+Brand Context is MIT licensed. No account system, storage, UI framework or hosted service is required.
+
+## Install v0.1.0
+
+Use the verified release archive to install the TypeScript SDK with Node 22.12 or later. A direct archive URL also works in projects that route scoped packages to a private registry.
+
+```sh
+npm install https://github.com/TextureHQ/brand-context/releases/download/v0.1.0/texturehq-brand-context-0.1.0.tgz
+go get github.com/TextureHQ/brand-context@v0.1.0
+```
+
+[Release assets](https://github.com/TextureHQ/brand-context/releases/tag/v0.1.0) include the JSON Schema, role catalog and SHA-256 checksums. See [publishing](docs/releasing.md) for npm registry setup and release verification.
 
 ## TypeScript
 
