@@ -1,9 +1,16 @@
 // Verify exactly what a consumer gets, outside the checkout and its node_modules.
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 const dir = mkdtempSync(join(tmpdir(), "brand-context-client-"));
 const run = (cmd, args) =>
   execFileSync(cmd, args, {
@@ -21,9 +28,19 @@ try {
     ),
   );
   assert.equal(packed.name, "@texturehq/brand-context");
+  assert.equal(packed.version, pkg.version);
+  assert.equal(pkg.license, "MIT");
+  assert.equal(pkg.publishConfig.access, "public");
+  assert.ok(!pkg.private);
+  const lock = JSON.parse(readFileSync("package-lock.json", "utf8")).packages[
+    ""
+  ];
+  assert.equal(lock.license, pkg.license);
+  assert.equal(lock.version, pkg.version);
   const files = [
     "package.json",
     "README.md",
+    "LICENSE",
     "schema/brand.schema.json",
     "dist/roles.json",
     ...["index", "context", "policy", "values", "export"].flatMap((m) => [
@@ -94,6 +111,16 @@ try {
     ].join("\n"),
   );
   run("go", ["run", "."]);
+  if (process.argv.includes("--release")) {
+    mkdirSync(".cache/release", { recursive: true });
+    for (const file of [
+      "schema/brand.schema.json",
+      "src/roles.json",
+      join(dir, packed.filename),
+    ]) {
+      copyFileSync(file, join(".cache/release", basename(file)));
+    }
+  }
   console.log("Verified " + packed.filename + " and independent Go consumer.");
 } finally {
   rmSync(dir, { recursive: true, force: true });

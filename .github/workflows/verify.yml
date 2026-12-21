@@ -1,5 +1,8 @@
 name: Brand Context
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -21,4 +24,4 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run generate && git diff --exit-code
       - run: npm test
-      - run: npm run verify:package
+      - run: npm run release:pack
