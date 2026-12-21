@@ -1,0 +1,229 @@
+{
+  "version": "0.1",
+  "id": "tide",
+  "name": "Tide Power",
+  "revision": "fictional-1",
+  "roles": {
+    "surface.canvas": {
+      "token": "palette.wash",
+      "origin": "mapped",
+      "source": "scripts/fixtures.mjs"
+    },
+    "content.primary": {
+      "token": "palette.midnight",
+      "origin": "mapped",
+      "source": "scripts/fixtures.mjs"
+    },
+    "brand.accent": {
+      "token": "palette.wave",
+      "origin": "mapped",
+      "source": "scripts/fixtures.mjs"
+    },
+    "type.display": {
+      "token": "lettering",
+      "origin": "mapped",
+      "source": "scripts/fixtures.mjs"
+    }
+  },
+  "base": [
+    {
+      "source": "identity.json",
+      "tokens": {
+        "palette": {
+          "wash": {
+            "$type": "color",
+            "$value": "#eeedff"
+          },
+          "midnight": {
+            "$type": "color",
+            "$value": "#272551"
+          },
+          "wave": {
+            "$type": "color",
+            "$value": "#5452dd"
+          },
+          "lagoon": {
+            "$type": "color",
+            "$value": "#009a92"
+          },
+          "sunset": {
+            "$type": "color",
+            "$value": "#ce6633"
+          }
+        },
+        "lettering": {
+          "$type": "fontFamily",
+          "$value": [
+            "Inter",
+            "serif"
+          ]
+        }
+      }
+    }
+  ],
+  "themes": {
+    "light": [],
+    "dark": [
+      {
+        "source": "night.json",
+        "tokens": {
+          "palette": {
+            "wash": {
+              "$type": "color",
+              "$value": "#181740"
+            },
+            "midnight": {
+              "$type": "color",
+              "$value": "#fffafa"
+            },
+            "wave": {
+              "$type": "color",
+              "$value": "#a5bcff"
+            },
+            "lagoon": {
+              "$type": "color",
+              "$value": "#009a92"
+            },
+            "sunset": {
+              "$type": "color",
+              "$value": "#ce6633"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "profiles": {
+    "default": {
+      "name": "Residential",
+      "locale": "en",
+      "terms": {
+        "ratepayer": "customer"
+      },
+      "voice": [
+        "Start with the result. Use short sentences and everyday words."
+      ]
+    },
+    "ev": {
+      "name": "EV charging",
+      "parent": "default",
+      "voice": [
+        "Use the full program name on first mention."
+      ],
+      "terms": {
+        "SmartCharge": "Tide Nights"
+      },
+      "roles": {
+        "brand.accent": {
+          "token": "palette.lagoon",
+          "origin": "mapped",
+          "source": "scripts/fixtures.mjs"
+        }
+      }
+    },
+    "solar": {
+      "name": "Community solar",
+      "parent": "default",
+      "terms": {
+        "SolarPlus": "Tide Solar"
+      },
+      "voice": [
+        "Describe credits only when a rate sheet is supplied."
+      ],
+      "roles": {
+        "brand.accent": {
+          "token": "palette.sunset",
+          "origin": "mapped",
+          "source": "scripts/fixtures.mjs"
+        }
+      }
+    },
+    "es": {
+      "name": "Carga de VE",
+      "parent": "ev",
+      "locale": "es",
+      "terms": {
+        "SmartCharge": "Noches de Tide",
+        "ratepayer": "cliente"
+      },
+      "voice": [
+        "Usa el nombre Noches de Tide. Escribe en español."
+      ]
+    }
+  },
+  "assets": [
+    {
+      "id": "tide-dark",
+      "product": "tide",
+      "name": "Tide Power symbol",
+      "form": "symbol",
+      "color": "dark",
+      "path": "assets/tide-dark.svg",
+      "sha256": "35702d39b33a16581ea368b39acbadbd216f5914696dc1c9181f409bc096fe45",
+      "width": 48,
+      "height": 48,
+      "source": "scripts/fixtures.mjs"
+    },
+    {
+      "id": "tide-white",
+      "product": "tide",
+      "name": "Tide Power symbol",
+      "form": "symbol",
+      "color": "white",
+      "path": "assets/tide-white.svg",
+      "sha256": "d75c6bda31e9c657e0f33e73d8530632e8cf83a2102d615f898140e903b242ef",
+      "width": 48,
+      "height": 48,
+      "source": "scripts/fixtures.mjs"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "report",
+      "kind": "reference",
+      "title": "Energy reports",
+      "body": "Customers can compare monthly usage in the app.",
+      "locale": "en",
+      "scope": "public",
+      "status": "published",
+      "source": "Fictional utility handbook / report",
+      "profile": "default"
+    },
+    {
+      "id": "solar",
+      "kind": "reference",
+      "title": "Community solar",
+      "body": "Tide Solar enrollment is by invitation.",
+      "locale": "en",
+      "scope": "public",
+      "status": "published",
+      "source": "Fictional utility handbook / solar",
+      "profile": "solar"
+    },
+    {
+      "id": "hours",
+      "kind": "reference",
+      "title": "Tide Nights",
+      "body": "Tide Nights starts at 10 p.m. local time.",
+      "locale": "en",
+      "scope": "public",
+      "status": "published",
+      "source": "Fictional utility handbook / hours",
+      "profile": "ev"
+    },
+    {
+      "id": "horario",
+      "kind": "reference",
+      "title": "Noches de Tide",
+      "body": "Noches de Tide comienza a las 10 de la noche, hora local.",
+      "locale": "es",
+      "scope": "public",
+      "status": "published",
+      "source": "Fictional utility handbook / horario",
+      "profile": "es"
+    }
+  ],
+  "notes": [
+    "Fictional demonstration brand."
+  ]
+}

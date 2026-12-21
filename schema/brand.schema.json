@@ -1,0 +1,482 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Brand Context 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "roles": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "surface.canvas",
+          "surface.raised",
+          "surface.inverse",
+          "content.primary",
+          "content.secondary",
+          "content.inverse",
+          "content.link",
+          "border.default",
+          "border.subtle",
+          "focus.ring",
+          "brand.primary",
+          "brand.secondary",
+          "brand.accent",
+          "action.fill",
+          "action.content",
+          "status.info",
+          "status.success",
+          "status.warning",
+          "status.danger",
+          "chart.positive",
+          "chart.negative",
+          "chart.neutral",
+          "type.display",
+          "type.body",
+          "type.code",
+          "text.display",
+          "text.heading",
+          "text.body",
+          "text.label",
+          "text.caption",
+          "text.code",
+          "space.unit",
+          "shape.radius",
+          "stroke.width",
+          "motion.duration",
+          "motion.easing",
+          "elevation.raised"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origin": {
+            "enum": [
+              "supplied",
+              "mapped",
+              "derived"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "token",
+          "origin",
+          "source"
+        ]
+      }
+    },
+    "base": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "source",
+          "tokens"
+        ]
+      }
+    },
+    "themes": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tokens": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "source",
+            "tokens"
+          ]
+        }
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parent": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "locale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "voice": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "terms": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "roles": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "surface.canvas",
+                "surface.raised",
+                "surface.inverse",
+                "content.primary",
+                "content.secondary",
+                "content.inverse",
+                "content.link",
+                "border.default",
+                "border.subtle",
+                "focus.ring",
+                "brand.primary",
+                "brand.secondary",
+                "brand.accent",
+                "action.fill",
+                "action.content",
+                "status.info",
+                "status.success",
+                "status.warning",
+                "status.danger",
+                "chart.positive",
+                "chart.negative",
+                "chart.neutral",
+                "type.display",
+                "type.body",
+                "type.code",
+                "text.display",
+                "text.heading",
+                "text.body",
+                "text.label",
+                "text.caption",
+                "text.code",
+                "space.unit",
+                "shape.radius",
+                "stroke.width",
+                "motion.duration",
+                "motion.easing",
+                "elevation.raised"
+              ]
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "origin": {
+                      "enum": [
+                        "supplied",
+                        "mapped",
+                        "derived"
+                      ]
+                    },
+                    "source": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "token",
+                    "origin",
+                    "source"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tokens": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "required": [
+                "source",
+                "tokens"
+              ]
+            }
+          },
+          "mark": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "form": {
+            "enum": [
+              "symbol",
+              "lockup"
+            ]
+          },
+          "color": {
+            "enum": [
+              "dark",
+              "white",
+              "original"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^assets/[a-zA-Z0-9_-]+\\.(svg|png|webp|jpg|jpeg)$"
+          },
+          "sha256": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "backgrounds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "product",
+          "name",
+          "form",
+          "color",
+          "path",
+          "sha256",
+          "width",
+          "height",
+          "source"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "color": {
+                  "const": "original"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "backgrounds"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "voice",
+              "terminology",
+              "positioning",
+              "claim",
+              "example",
+              "usage",
+              "imagery",
+              "composition",
+              "reference"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "locale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "enum": [
+              "public",
+              "internal"
+            ]
+          },
+          "status": {
+            "enum": [
+              "published",
+              "planned",
+              "withdrawn"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "profile": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "locale",
+          "scope",
+          "status",
+          "source"
+        ]
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9-]+\\.[a-z0-9.-]+$"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "name",
+    "revision"
+  ]
+}

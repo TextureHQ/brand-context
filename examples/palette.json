@@ -1,0 +1,23 @@
+{
+  "version": "0.1",
+  "id": "bay",
+  "name": "Bay Electric",
+  "revision": "1",
+  "base": [
+    {
+      "source": "supplier.tokens.json",
+      "tokens": {
+        "swatches": {
+          "ocean": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0, 0.2, 0.4] }
+          },
+          "sun": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [1, 0.8, 0.2] }
+          }
+        }
+      }
+    }
+  ]
+}

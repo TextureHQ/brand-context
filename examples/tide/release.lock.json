@@ -1,0 +1,13 @@
+{
+  "format": "0.1",
+  "id": "tide",
+  "revision": "fictional-1",
+  "modules": {
+    "identity": "80f12cc91aa87694585f3bffb18dbb893e0c0af48de49bce0f5b868fc63e1ac2",
+    "visuals": "688da37fe5a34d977b91373a8c0f60fb903f808131c13166828d9b6324e8c4eb",
+    "assets": "c2e0017b419ca9d9cd7a9fb8c9c782f038c0ff61ac35e911439f8745fdc25109",
+    "profiles": "48d411e9b7fd682c9d7e220ad627078d835d3e3f9d00a0c530bb16a3b2e77eb3",
+    "evidence": "fc9248731350eb18747a9cafe9073b342807d0fed35d75eb0e545e4847d278c4"
+  },
+  "digest": "1a6275e608a0e16f9cd2ce93eb2d8e04702f733acf9f12257641c2813b9142bf"
+}
