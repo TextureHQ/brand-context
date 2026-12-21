@@ -1,0 +1,150 @@
+{
+  "surface.canvas": {
+    "type": "color",
+    "use": "Primary background behind the artifact."
+  },
+  "surface.raised": {
+    "type": "color",
+    "use": "A region visually raised from the canvas."
+  },
+  "surface.inverse": {
+    "type": "color",
+    "use": "Contrasting panel for inverse content."
+  },
+  "content.primary": {
+    "type": "color",
+    "use": "Default readable text and icons."
+  },
+  "content.secondary": {
+    "type": "color",
+    "use": "Supporting information that still needs legible contrast."
+  },
+  "content.inverse": {
+    "type": "color",
+    "use": "Text and icons on the inverse surface."
+  },
+  "content.link": {
+    "type": "color",
+    "use": "Inline links. Preserve a non-color cue."
+  },
+  "border.default": {
+    "type": "color",
+    "use": "Ordinary outlines and separators."
+  },
+  "border.subtle": {
+    "type": "color",
+    "use": "Quiet decorative separation."
+  },
+  "focus.ring": {
+    "type": "color",
+    "use": "Keyboard focus indicator."
+  },
+  "brand.primary": {
+    "type": "color",
+    "use": "Principal identity color. Check contrast before using it for text."
+  },
+  "brand.secondary": {
+    "type": "color",
+    "use": "Companion identity color."
+  },
+  "brand.accent": {
+    "type": "color",
+    "use": "Decorative emphasis. Carries no status or action meaning."
+  },
+  "action.fill": {
+    "type": "color",
+    "use": "Main action background."
+  },
+  "action.content": {
+    "type": "color",
+    "use": "Text and icons on the main action fill."
+  },
+  "status.info": {
+    "type": "color",
+    "use": "Informational feedback, subject to host safety rules."
+  },
+  "status.success": {
+    "type": "color",
+    "use": "Successful outcome, subject to host safety rules."
+  },
+  "status.warning": {
+    "type": "color",
+    "use": "Caution, subject to host safety rules."
+  },
+  "status.danger": {
+    "type": "color",
+    "use": "Danger or failure, subject to host safety rules."
+  },
+  "chart.positive": {
+    "type": "color",
+    "use": "Positive numeric direction. Does not imply success."
+  },
+  "chart.negative": {
+    "type": "color",
+    "use": "Negative numeric direction. Does not imply failure."
+  },
+  "chart.neutral": {
+    "type": "color",
+    "use": "Baseline or unchanged value."
+  },
+  "type.display": {
+    "type": "fontFamily",
+    "use": "Typeface for prominent titles."
+  },
+  "type.body": {
+    "type": "fontFamily",
+    "use": "Typeface for continuous reading."
+  },
+  "type.code": {
+    "type": "fontFamily",
+    "use": "Typeface for code and fixed-width values."
+  },
+  "text.display": {
+    "type": "typography",
+    "use": "Complete style for prominent titles."
+  },
+  "text.heading": {
+    "type": "typography",
+    "use": "Complete style for section headings."
+  },
+  "text.body": {
+    "type": "typography",
+    "use": "Complete style for running text."
+  },
+  "text.label": {
+    "type": "typography",
+    "use": "Complete style for short labels."
+  },
+  "text.caption": {
+    "type": "typography",
+    "use": "Complete style for figure captions."
+  },
+  "text.code": {
+    "type": "typography",
+    "use": "Complete style for code examples."
+  },
+  "space.unit": {
+    "type": "dimension",
+    "use": "Base spacing increment."
+  },
+  "shape.radius": {
+    "type": "dimension",
+    "use": "Default corner rounding."
+  },
+  "stroke.width": {
+    "type": "dimension",
+    "use": "Default line thickness."
+  },
+  "motion.duration": {
+    "type": "duration",
+    "use": "Default transition time. Respect reduced motion."
+  },
+  "motion.easing": {
+    "type": "cubicBezier",
+    "use": "Default transition curve."
+  },
+  "elevation.raised": {
+    "type": "shadow",
+    "use": "Shadow for a raised surface."
+  }
+}

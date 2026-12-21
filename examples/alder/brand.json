@@ -1,0 +1,134 @@
+{
+  "version": "0.1",
+  "id": "alder",
+  "name": "Alder Electric",
+  "revision": "fictional-1",
+  "roles": {
+    "surface.canvas": {
+      "token": "swatches.cream",
+      "origin": "mapped",
+      "source": "scripts/fixtures.mjs"
+    },
+    "content.primary": {
+      "token": "swatches.pine",
+      "origin": "mapped",
+      "source": "scripts/fixtures.mjs"
+    },
+    "brand.accent": {
+      "token": "swatches.ember",
+      "origin": "mapped",
+      "source": "scripts/fixtures.mjs"
+    },
+    "type.display": {
+      "token": "lettering",
+      "origin": "mapped",
+      "source": "scripts/fixtures.mjs"
+    }
+  },
+  "base": [
+    {
+      "source": "identity.json",
+      "tokens": {
+        "swatches": {
+          "cream": {
+            "$type": "color",
+            "$value": "#fff4df"
+          },
+          "pine": {
+            "$type": "color",
+            "$value": "#143d32"
+          },
+          "ember": {
+            "$type": "color",
+            "$value": "#d6581c"
+          }
+        },
+        "lettering": {
+          "$type": "fontFamily",
+          "$value": [
+            "Georgia",
+            "serif"
+          ]
+        }
+      }
+    }
+  ],
+  "themes": {
+    "light": [],
+    "dark": [
+      {
+        "source": "night.json",
+        "tokens": {
+          "swatches": {
+            "cream": {
+              "$type": "color",
+              "$value": "#102e27"
+            },
+            "pine": {
+              "$type": "color",
+              "$value": "#fffafa"
+            },
+            "ember": {
+              "$type": "color",
+              "$value": "#ffb272"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "profiles": {
+    "default": {
+      "name": "Residential",
+      "locale": "en",
+      "terms": {
+        "customer": "member"
+      },
+      "voice": [
+        "Talk to members as neighbors. Give one practical next step."
+      ]
+    }
+  },
+  "assets": [
+    {
+      "id": "alder-dark",
+      "product": "alder",
+      "name": "Alder Electric symbol",
+      "form": "symbol",
+      "color": "dark",
+      "path": "assets/alder-dark.svg",
+      "sha256": "1fc520a7aeb733feb1d0d45d278f1d1c0d365c9d979be7b71bccd5aea81e2721",
+      "width": 48,
+      "height": 48,
+      "source": "scripts/fixtures.mjs"
+    },
+    {
+      "id": "alder-white",
+      "product": "alder",
+      "name": "Alder Electric symbol",
+      "form": "symbol",
+      "color": "white",
+      "path": "assets/alder-white.svg",
+      "sha256": "08cecb57730c5d392b01c562cf6e7aa1ba138051f77b056672bf7c045580cc19",
+      "width": 48,
+      "height": 48,
+      "source": "scripts/fixtures.mjs"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "report",
+      "kind": "reference",
+      "title": "Energy reports",
+      "body": "Members receive an energy report each month.",
+      "locale": "en",
+      "scope": "public",
+      "status": "published",
+      "source": "Fictional utility handbook / report",
+      "profile": "default"
+    }
+  ],
+  "notes": [
+    "Fictional demonstration brand."
+  ]
+}

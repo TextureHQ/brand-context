@@ -1,0 +1,41 @@
+{
+  "name": "@texturehq/brand-context",
+  "version": "0.1.0",
+  "description": "Portable brand context for applications and agents",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./schema": "./schema/brand.schema.json",
+    "./roles": "./dist/roles.json"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "dist/roles.json",
+    "schema/brand.schema.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepack": "npm run build",
+    "test": "npm run build && node scripts/release.mjs && node --test test/*.test.mjs && go test ./...",
+    "verify:package": "node scripts/verify-package.mjs",
+    "brand": "node scripts/cli.mjs",
+    "lock": "node scripts/release.mjs --write",
+    "generate": "node scripts/schema.mjs && node scripts/fixtures.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9"
+  }
+}

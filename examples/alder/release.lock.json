@@ -1,0 +1,13 @@
+{
+  "format": "0.1",
+  "id": "alder",
+  "revision": "fictional-1",
+  "modules": {
+    "identity": "e27bc876bdce531f929ba073229460e58228a3de86de95e5479c6a5ccfb748a5",
+    "visuals": "7bb97bcd2a907862f3575db8235f94e1cc222c26770662df73ec1ccf9f5659cc",
+    "assets": "e89e5b1c29ea40ccc9dce7587c1fa020885ef16549bdf59b71e1fa838afe3115",
+    "profiles": "8960ad329f1ace4236bab0494b3080942ee026984a079a839b1a77e0c85f1cea",
+    "evidence": "7d98f7b9e0c9463f033952a75c82343435bebe97bfa0b3506b5f7c230951d37c"
+  },
+  "digest": "d863d1a3a4fcfdd4475fca749f9190c3b727abcc409888bdd37c8bd3213c453f"
+}
