@@ -40,7 +40,7 @@ jobs:
       - run: npm run release:pack
       - name: Checksum the tested assets
         working-directory: .cache/release
-        run: sha256sum *.tgz *.json > SHA256SUMS
+        run: sha256sum ./*.tgz ./*.json > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: release
@@ -71,7 +71,7 @@ jobs:
             gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
               --title "Brand Context $GITHUB_REF_NAME" --generate-notes \
               --notes "Install the TypeScript SDK from the attached tarball. The Go module uses this version tag. The JSON Schema and role catalog are available below." \
-              *.tgz *.json SHA256SUMS
+              ./*.tgz ./*.json SHA256SUMS
           fi
 
   npm:
