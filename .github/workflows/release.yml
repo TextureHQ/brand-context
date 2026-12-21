@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -60,7 +60,7 @@ jobs:
           name: release
       - name: Attach the verified tarball, schema and role catalog
         env:
-          GH_TOKEN: ${{{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sha256sum --check SHA256SUMS
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -91,8 +91,8 @@ jobs:
       - name: Publish with npm trusted publishing or verify an existing version
         run: |
           sha256sum --check SHA256SUMS
-          file="texturehq-brand-context-${{GITHUB_REF_NAME#v}.tgz"
-          version="${{GITHUB_REF_NAME#v}"
+          file="texturehq-brand-context-${GITHUB_REF_NAME#v}.tgz"
+          version="${GITHUB_REF_NAME#v}"
           status=$(curl --silent --show-error --retry 3 --output metadata.json --write-out '%{http_code}' \
             'https://registry.npmjs.org/@texturehq%2fbrand-context')
           if [[ "$status" = 404 && "$version" = 0.1.0 ]]; then
