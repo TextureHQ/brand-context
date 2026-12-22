@@ -4,16 +4,16 @@ Use the same brand decisions in a renderer, an application and an agent. Keep a 
 
 Brand Context is MIT licensed. No account system, storage, UI framework or hosted service is required.
 
-## Install v0.1.0
+## Install
 
-Use the verified release archive to install the TypeScript SDK with Node 22.12 or later. A direct archive URL also works in projects that route scoped packages to a private registry.
+The TypeScript SDK needs Node 22.12 or later.
 
 ```sh
-npm install https://github.com/TextureHQ/brand-context/releases/download/v0.1.0/texturehq-brand-context-0.1.0.tgz
-go get github.com/TextureHQ/brand-context@v0.1.0
+npm install @texturehq/brand-context
+go get github.com/TextureHQ/brand-context@latest
 ```
 
-[Release assets](https://github.com/TextureHQ/brand-context/releases/tag/v0.1.0) include the JSON Schema, role catalog and SHA-256 checksums. See [publishing](docs/releasing.md) for npm registry setup and release verification.
+Projects that route `@texturehq` to a private registry can install the tarball attached to any [GitHub release](https://github.com/TextureHQ/brand-context/releases) instead. Each release also carries the JSON Schema, role catalog and SHA-256 checksums. Every merge to `main` ships a new version. See [releasing](docs/releasing.md) for version labels and npm setup.
 
 ## TypeScript
 

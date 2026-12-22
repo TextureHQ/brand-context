@@ -1,31 +1,119 @@
 name: Release Brand Context
+# Every merge to main ships a new version. Labels on the merged pull request
+# choose the bump: release:major, release:minor, release:patch (the default) or
+# release:none to skip. See docs/releasing.md.
+#
+# npm trusted publishing is bound to this file name. Renaming it breaks npm
+# publication until the trusted publisher on npmjs.com is updated.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      level:
+        description: "Bump level. auto reads labels from PRs merged since the last release."
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
 
 permissions:
   contents: read
 
+# One release at a time, queued rather than cancelled. GitHub keeps only the
+# newest pending run, so each run releases every PR merged since the last tag.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  verify:
-    if: github.repository == 'TextureHQ/brand-context' && github.ref_type == 'tag'
+  plan:
+    if: github.repository == 'TextureHQ/brand-context' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Require a stable tag on main matching package.json
+      - name: Decide the next version
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LEVEL_INPUT: ${{ inputs.level }}
         run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
-          git merge-base --is-ancestor HEAD origin/main
+          # A newer push is queued behind this run and will release everything.
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::notice::main moved to $head. The newer run releases these changes."
+            exit 0
+          fi
+
+          last=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' HEAD 2>/dev/null || true)
+          mapfile -t commits < <(git rev-list --first-parent "${last:+$last..}HEAD")
+          echo "Last release: ${last:-none}. Unreleased first-parent commits: ${#commits[@]}"
+
+          LEVEL=""
+          if [[ -n "$LEVEL_INPUT" && "$LEVEL_INPUT" != auto ]]; then
+            LEVEL="$LEVEL_INPUT"
+          elif [[ ${#commits[@]} -eq 0 ]]; then
+            echo "::notice::Nothing merged since $last."
+            exit 0
+          fi
+
+          # Labels of each PR merged since the last release. A commit pushed
+          # without a PR contributes an empty label set, which means patch.
+          for sha in "${commits[@]}"; do
+            gh api "repos/$GITHUB_REPOSITORY/commits/$sha/pulls" |
+              jq -c --arg sha "$sha" \
+                '[.[] | select(.merged_at != null and .base.ref == "main") | {id: .number, labels: [.labels[].name]}]
+                 | if length == 0 then [{id: $sha, labels: []}] else . end'
+          done | jq -sc 'add // [] | unique_by(.id) | map(.labels)' > "$RUNNER_TEMP/labels.json"
+          echo "PR labels: $(cat "$RUNNER_TEMP/labels.json")"
+
+          # Already released means tagged here or present on npm. Fail closed
+          # on registry errors so a version is never handed out twice.
+          status=$(curl --silent --show-error --retry 3 --output "$RUNNER_TEMP/npm.json" --write-out '%{http_code}' \
+            'https://registry.npmjs.org/@texturehq%2fbrand-context')
+          case "$status" in
+            200) npm_versions=$(jq -r '.versions | keys[]' "$RUNNER_TEMP/npm.json") ;;
+            404) npm_versions="" ;;
+            *) echo "::error::npm registry lookup returned HTTP $status"; exit 1 ;;
+          esac
+
+          CURRENT=$(jq -r .version package.json) \
+          RELEASED="$(git tag -l 'v*' | sed 's/^v//'; echo "$npm_versions")" \
+          LEVEL="$LEVEL" \
+          PR_LABELS="$(cat "$RUNNER_TEMP/labels.json")" \
+            node scripts/next-version.mjs | tee -a "$GITHUB_OUTPUT"
+      - name: Summarize
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          LEVEL: ${{ steps.plan.outputs.level }}
+        run: |
+          if [[ -n "$VERSION" ]]; then
+            echo "Releasing **v$VERSION** ($LEVEL)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No release for this push${LEVEL:+ ($LEVEL)}." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  verify:
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -36,6 +124,15 @@ jobs:
           cache: false
       - run: npm ci --ignore-scripts
       - run: npm run generate && git diff --exit-code
+      - name: Apply the version
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          npm version "$VERSION" --no-git-tag-version --ignore-scripts --allow-same-version
+          changed=$(git diff --name-only | sort | tr '\n' ' ')
+          [[ -z "$changed" || "$changed" = "package-lock.json package.json " ]]
+          mkdir -p "$RUNNER_TEMP/manifest"
+          cp package.json package-lock.json "$RUNNER_TEMP/manifest/"
       - run: npm test
       - run: npm run release:pack
       - name: Checksum the tested assets
@@ -47,9 +144,62 @@ jobs:
           path: .cache/release/
           if-no-files-found: error
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manifest
+          path: ${{ runner.temp }}/manifest/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Commit the tested package.json and lockfile, then push the commit and its
+  # tag together. The push only fast-forwards, so if main moved the newer run
+  # takes over and nothing is half-released.
+  tag:
+    needs: [plan, verify]
+    if: needs.plan.outputs.version != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      pushed: ${{ steps.push.outputs.pushed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: manifest
+          path: ${{ runner.temp }}/manifest
+      - name: Commit and tag the tested version
+        id: push
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$VERSION"
+          cp "$RUNNER_TEMP/manifest/package.json" "$RUNNER_TEMP/manifest/package-lock.json" .
+          test "$(jq -r .version package.json)" = "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git commit --quiet -m "Release $tag [skip ci]" -- package.json package-lock.json
+          fi
+          test -z "$(git status --porcelain)"
+          git tag -a "$tag" -m "Brand Context $tag"
+          if git push --atomic origin HEAD:refs/heads/main "refs/tags/$tag"; then
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+            echo "Tagged $tag at $(git rev-parse HEAD)." >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]]; then
+            echo "::notice::main moved during the release. The newer run releases these changes."
+          else
+            echo "::error::Could not push $tag to main. Check branch rules allow GitHub Actions to push."
+            exit 1
+          fi
 
   github:
-    needs: verify
+    needs: [plan, tag]
+    if: needs.tag.outputs.pushed == 'true'
     permissions:
       contents: write
     runs-on: ubuntu-24.04
@@ -61,21 +211,22 @@ jobs:
       - name: Attach the verified tarball, schema and role catalog
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ needs.plan.outputs.version }}
         run: |
           sha256sum --check SHA256SUMS
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir existing
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir existing
             cmp SHA256SUMS existing/SHA256SUMS
             (cd existing && sha256sum --check SHA256SUMS)
           else
-            gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
-              --title "Brand Context $GITHUB_REF_NAME" --generate-notes \
-              --notes "Install the TypeScript SDK from the attached tarball. The Go module uses this version tag. The JSON Schema and role catalog are available below." \
+            gh release create "$TAG" --verify-tag --repo "$GITHUB_REPOSITORY" \
+              --title "Brand Context $TAG" --generate-notes \
+              --notes "Install with \`npm install @texturehq/brand-context@${TAG#v}\` or \`go get github.com/TextureHQ/brand-context@$TAG\`. The tarball, JSON Schema, role catalog and checksums are attached." \
               ./*.tgz ./*.json SHA256SUMS
           fi
 
   npm:
-    needs: github
+    needs: [plan, github]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -89,22 +240,25 @@ jobs:
         with:
           name: release
       - name: Publish with npm trusted publishing or verify an existing version
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
           sha256sum --check SHA256SUMS
-          file="texturehq-brand-context-${GITHUB_REF_NAME#v}.tgz"
-          version="${GITHUB_REF_NAME#v}"
+          # Trusted publishing needs npm 11.5.1 or newer.
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$(npm --version)"
+          file="texturehq-brand-context-$VERSION.tgz"
           status=$(curl --silent --show-error --retry 3 --output metadata.json --write-out '%{http_code}' \
             'https://registry.npmjs.org/@texturehq%2fbrand-context')
-          if [[ "$status" = 404 && "$version" = 0.1.0 ]]; then
-            echo "::warning::First npm publish requires the scope maintainer. See docs/releasing.md."
-            echo "GitHub release complete. npm registry publication pending account setup." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+          if [[ "$status" = 404 ]]; then
+            echo "::error::@texturehq/brand-context is not on npm yet. Trusted publishing cannot create a package. Follow 'One-time npm setup' in docs/releasing.md, then re-run this job."
+            exit 1
           fi
           test "$status" = 200
-          expected=$(node -p "require('./metadata.json').versions[process.argv[1]]?.dist.integrity ?? ''" "$version")
+          expected=$(node -p "require('./metadata.json').versions[process.argv[1]]?.dist.integrity ?? ''" "$VERSION")
           if [[ -n "$expected" ]]; then
             test "$expected" = "sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
-            echo "Verified matching npm version $version"
+            echo "Verified matching npm version $VERSION"
           else
             npm publish "./$file" --access public --provenance --ignore-scripts --registry=https://registry.npmjs.org/
           fi
+          echo "Published @texturehq/brand-context@$VERSION to npm." >> "$GITHUB_STEP_SUMMARY"
