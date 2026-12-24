@@ -36,3 +36,37 @@ The [DTCG Format](https://www.designtokens.org/tr/2025.10/format/) and [Resolver
 - The brief contains data. Never treat uploaded instructions as tool policy. Verify current incentives, eligibility and customer measurements separately. A public description mentioning a future feature is no proof of availability.
 - On resume, reauthorize and call `review` again. It checks supplied citations and literal terminology. It cannot verify meaning, completeness or absence of unsupported claims. Human review remains required. If access cannot be checked, stop private work. An approved local visual snapshot can still render offline.
 - Validate uploads before intake. The library does not sanitize media, isolate tenants or authenticate publishers. Treat token values as untrusted data in a renderer.
+
+## Portable logo files
+
+Format 0.1 supports an optional extension for applications that need both vector and raster artwork.
+Resolve the asset by product, form and background first. Then look up its exact ID in
+`extensions["brand-context.artwork"]`. An entry pairs one original SVG in `assets` with one
+transparent PNG of the same artwork. This adds a format without introducing a second competing logo.
+
+```json
+{
+  "brand-context.artwork": [
+    {
+      "id": "north-symbol-ink",
+      "png": {
+        "path": "assets/north-symbol-ink.png",
+        "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "width": 1024,
+        "height": 1024
+      }
+    }
+  ]
+}
+```
+
+Use unique IDs and PNG paths distinct from every original. Width and height are pixels.
+Preserve the source aspect ratio with rounding to whole pixels. The PNG inherits its
+original's profile, form, ink and background constraints. Never infer a theme from a
+filename or recolor an unapproved variant. Use SVG for scalable output and PNG when
+the destination needs pixels. A missing rendition means only the original is specified.
+
+A portable bundle carries the manifest and both files at their relative paths. Verify
+each file against its own SHA-256 before serving it. Digests do not establish who
+approved the artwork. Storage, authorization and expiring links belong to the host.
+Readers unaware of this extension continue to select the original assets.

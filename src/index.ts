@@ -34,6 +34,11 @@ export type Asset = {
   height: number;
   source: string;
 };
+/** An additional transparent PNG for an approved SVG, with the same usage rules. */
+export type Artwork = {
+  id: string;
+  png: Pick<Asset, "path" | "sha256" | "width" | "height">;
+};
 export type Evidence = {
   id: string;
   kind?:
@@ -67,7 +72,9 @@ export type Brand = {
   assets?: Asset[];
   evidence?: Evidence[];
   notes?: string[];
-  extensions?: Record<string, unknown>;
+  extensions?: Record<string, unknown> & {
+    "brand-context.artwork"?: Artwork[];
+  };
 };
 export type Options = { theme?: string; profile?: string };
 type Definition = { raw: unknown; type: string; source: string };
@@ -246,6 +253,14 @@ export function load(input: unknown): Brand {
   for (const rows of [b.assets ?? [], b.evidence ?? []])
     if (new Set(rows.map((r) => r.id)).size !== rows.length)
       fail("Duplicate ID");
+  const originals = new Map(b.assets?.map((a) => [a.id, a]));
+  const paths = new Set(b.assets?.map((a) => a.path));
+  for (const { id, png } of b.extensions?.["brand-context.artwork"] ?? []) {
+    if (!originals.get(id)?.path.endsWith(".svg") || paths.has(png.path))
+      fail("Invalid or duplicate artwork " + id);
+    originals.delete(id);
+    paths.add(png.path);
+  }
   for (const e of b.evidence ?? [])
     if (e.profile) get(b.profiles ?? { default: { name: b.name } }, e.profile);
   if (

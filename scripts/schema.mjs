@@ -115,6 +115,20 @@ const schema = {
       evidence: arr(evidence),
       notes: arr(str),
       extensions: {
+        properties: {
+          "brand-context.artwork": {
+            ...arr(obj({
+              id: str,
+              png: obj({
+                path: { ...str, pattern: "^assets/[a-zA-Z0-9_-]+\\.png$" },
+                sha256: asset.properties.sha256,
+                width: { type: "integer", minimum: 1 },
+                height: { type: "integer", minimum: 1 },
+              }),
+            })),
+            minItems: 1,
+          },
+        },
         type: "object",
         propertyNames: { pattern: "^[a-z0-9-]+\\.[a-z0-9.-]+$" },
       },

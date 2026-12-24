@@ -262,3 +262,38 @@ func Read(data []byte, theme, profile string) (Output, error) {
 }
 
 var alias = regexp.MustCompile("^[{]([^{}]+)[}]$")
+
+// Artwork pairs a PNG with the original SVG selected by Read.
+// As with Read, callers validate the manifest and verify files separately.
+type Artwork struct {
+	ID  string `json:"id"`
+	PNG struct {
+		Path   string `json:"path"`
+		SHA256 string `json:"sha256"`
+		Width  int    `json:"width"`
+		Height int    `json:"height"`
+	} `json:"png"`
+}
+
+// ReadArtwork returns only the selected profile and theme's raster alternatives.
+func ReadArtwork(data []byte, theme, profile string) ([]Artwork, error) {
+	out, err := Read(data, theme, profile)
+	if err != nil {
+		return nil, err
+	}
+	var doc struct {
+		Extensions struct {
+			Artwork []Artwork `json:"brand-context.artwork"`
+		}
+	}
+	if err := json.Unmarshal(data, &doc); err != nil {
+		return nil, err
+	}
+	var result []Artwork
+	for _, a := range doc.Extensions.Artwork {
+		if (out.Logo != nil && a.ID == *out.Logo) || (out.Lockup != nil && a.ID == *out.Lockup) {
+			result = append(result, a)
+		}
+	}
+	return result, nil
+}
