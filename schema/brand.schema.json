@@ -467,6 +467,56 @@
       }
     },
     "extensions": {
+      "properties": {
+        "brand-context.artwork": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "png": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^assets/[a-zA-Z0-9_-]+\\.png$"
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "path",
+                  "sha256",
+                  "width",
+                  "height"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "png"
+            ]
+          },
+          "minItems": 1
+        }
+      },
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z0-9-]+\\.[a-z0-9.-]+$"
